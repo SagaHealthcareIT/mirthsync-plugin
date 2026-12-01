@@ -39,7 +39,7 @@ External runtime libraries (including mirthsync) are copied to `mirthsync-plugin
 - Access to a Mirth Connect or Open Integration Engine 4.5.2, 4.6.0 or 4.7.0 environment (the exact versions listed in `mirth.plugin.compatible_versions` in `pom.xml`)
 - Optional: custom signing certificate/keystore (default self-signed cert lives in `certificate/keystore.jks`; password is `storepass` and alias `selfsigned`)
 
-The plugin depends on [`com.saga-it:mirthsync`](https://clojars.org/com.saga-it/mirthsync), which is published on [Clojars](https://clojars.org) and resolved automatically during the Maven build. The embedded CLI version is pinned in `server/pom.xml` and `client/pom.xml` (currently **3.9.0**); bump both together, and publish that mirthsync release to Clojars first.
+The plugin depends on [`com.saga-it:mirthsync`](https://clojars.org/com.saga-it/mirthsync), which is published on [Clojars](https://clojars.org) and resolved automatically during the Maven build. The embedded CLI version is pinned in `server/pom.xml` and `client/pom.xml` (currently **3.10.0**); bump both together, and publish that mirthsync release to Clojars first.
 
 ---
 
@@ -97,6 +97,12 @@ From **Settings → MirthSync** inside the Administrator UI:
   - Deploy after push: “Deploy channels after push” (`--deploy`), “Deploy all together” (`--deploy-all`), “Deploy only changed channels” (`--deploy-changed`, mirthsync 3.7.0+) and, with it, “Also deploy new channels” (`--deploy-new`).  
   - “Sort unordered collections” (on by default, mirthsync 3.8.0+): on pull, sorts collections Mirth stores in no fixed order (code template context types, library/alert channel IDs, the configuration map, etc.) so pulled XML stays stable and diffs stay clean. Uncheck it to keep the server's order (`--no-sort-unordered`). Expect a one-time commit that only reorders elements the first time you pull with “Force overwrite” checked after upgrading; without it, a pull does not overwrite existing files.  
   - “Allow interactive prompts” is currently disabled with a tooltip (“Currently unsupported”).
+
+- **Upgrading to plugin 0.0.8 (mirthsync 3.10.0)**  
+  - mirthsync 3.10.0 writes the JavaScript of a Database Reader or Database Writer to its own `.js` file, as it already does for JavaScript Reader and Writer scripts. After upgrading, run one pull with “Force overwrite” checked in each target directory and commit the result. Without “Force overwrite”, the pull writes the new `.js` files but keeps the existing channel XML, which still holds the script, so a push ignores edits to the new files.
+  - The same pull can change XML files that hold an emoji or another character above U+FFFF: the character is now written as itself, where earlier versions wrote a reference such as `&#128512;`.
+  - “Deploy all together” (`--deploy-all`) now deploys only the channels the push sent. Earlier versions deployed every channel on the server, even with “Restrict to path” set.
+  - See the [3.10.0 changelog](https://github.com/SagaHealthcareIT/mirthsync#3100) in the mirthsync README for the full list.
 
 - **Upgrading to plugin 0.0.7 (mirthsync 3.9.0)**  
   - mirthsync 3.9.0 changes some file and folder names so that a target directory works on Windows. `%`, `" * : < > ? |` and control characters are percent encoded (for example `:` becomes `%3A`), trailing dots and spaces are encoded, Windows device names such as `AUX` have their last character encoded, and names longer than 240 bytes are shortened with a hash. Other names are unchanged. See [Upgrading to 3.9.0](https://github.com/SagaHealthcareIT/mirthsync#upgrading-to-390) in the mirthsync README.
