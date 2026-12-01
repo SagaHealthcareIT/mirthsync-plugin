@@ -98,6 +98,12 @@ From **Settings → MirthSync** inside the Administrator UI:
   - “Sort unordered collections” (on by default, mirthsync 3.8.0+): on pull, sorts collections Mirth stores in no fixed order (code template context types, library/alert channel IDs, the configuration map, etc.) so pulled XML stays stable and diffs stay clean. Uncheck it to keep the server's order (`--no-sort-unordered`). Expect a one-time commit that only reorders elements the first time you pull with “Force overwrite” checked after upgrading; without it, a pull does not overwrite existing files.  
   - “Allow interactive prompts” is currently disabled with a tooltip (“Currently unsupported”).
 
+- **Upgrading to mirthsync 3.10.0**  
+  - mirthsync 3.10.0 writes the JavaScript of a Database Reader or Database Writer to its own `.js` file, as it already does for JavaScript Reader and Writer scripts. After upgrading, run one pull with “Force overwrite” checked in each target directory and commit the result. Without “Force overwrite”, the pull writes the new `.js` files but keeps the existing channel XML, which still holds the script, so a push ignores edits to the new files.
+  - The same pull can change XML files that hold an emoji or another character above U+FFFF: the character is now written as itself, where earlier versions wrote a reference such as `&#128512;`.
+  - “Deploy all together” (`--deploy-all`) now deploys only the channels the push sent. Earlier versions deployed every channel on the server, even with “Restrict to path” set.
+  - See the [3.10.0 changelog](https://github.com/SagaHealthcareIT/mirthsync#3100) in the mirthsync README for the full list.
+
 - **Upgrading to plugin 0.0.7 (mirthsync 3.9.0)**  
   - mirthsync 3.9.0 changes some file and folder names so that a target directory works on Windows. `%`, `" * : < > ? |` and control characters are percent encoded (for example `:` becomes `%3A`), trailing dots and spaces are encoded, Windows device names such as `AUX` have their last character encoded, and names longer than 240 bytes are shortened with a hash. Other names are unchanged. See [Upgrading to 3.9.0](https://github.com/SagaHealthcareIT/mirthsync#upgrading-to-390) in the mirthsync README.
   - Upgrade everyone who works on the same target directory or Git repository together, including CLI and VS Code extension users.
